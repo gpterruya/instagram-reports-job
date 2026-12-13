@@ -42,6 +42,7 @@ def test_identifica_parceiros_pelo_rodape():
     assert parceiro_no_texto("LONGEVDOG Mais anos de carinho @fauzipet") == "longevdog"
     assert parceiro_no_texto("PETFOOD solution PFS @petfoodsolutioneco") == "petfood_solution"
     assert parceiro_no_texto("Pet Food\nSolution") == "petfood_solution"
+    assert parceiro_no_texto("VCR x PEPFOOD BS SSolution kg de racao") == "petfood_solution"
 
 
 def test_post_sem_parceiro():

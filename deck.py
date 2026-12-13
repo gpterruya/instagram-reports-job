@@ -217,7 +217,7 @@ class Deck:
 
         self.ilustracao(s, "il-sol.png", 1000, 150, y=72)
         self.ilustracao(s, "il-coracao-rosa.png", 860, 120, base=96)
-        self.ilustracao(s, "il-estrela-azul.png", 1290, 56, y=112)
+        self.ilustracao(s, "il-estrela-azul.png", 1110, 56, y=300)
 
         # Coluna da esquerda, centralizada na altura: logo, título, mês e datas
         x, largura = 128, 1000
@@ -699,7 +699,7 @@ class Deck:
     def anexos(self):
         d = self.d
         dias = d["dias"]
-        por_meia = 13
+        por_pagina = 30
 
         colunas = [("Nº", 64, "l"), ("Tipo", None, "l"), ("Alcance", 170, "r"),
                    ("Likes", 130, "r"), ("Coment.", 150, "r")]
@@ -707,7 +707,10 @@ class Deck:
         for i, dia in enumerate(dias):
             posts = dia["posts"]
             melhor = max(p["alcance"] for p in posts)
-            paginas = [posts[k:k + 2 * por_meia] for k in range(0, len(posts), 2 * por_meia)]
+            # Divide por igual entre as páginas (ex.: 36 posts -> 18 + 18)
+            qtd_paginas = math.ceil(len(posts) / por_pagina)
+            tamanho = math.ceil(len(posts) / qtd_paginas)
+            paginas = [posts[k:k + tamanho] for k in range(0, len(posts), tamanho)]
 
             for pagina, posts_pagina in enumerate(paginas):
                 s = self.novo_slide()
@@ -729,10 +732,9 @@ class Deck:
                            26, SUAVE, alinhar="r")
 
                 largura = (CONTEUDO_W - 64) / 2
-                metades = [posts_pagina[:por_meia], posts_pagina[por_meia:]]
-                if len(posts_pagina) <= 2 * por_meia and len(posts_pagina) > por_meia:
-                    meio = math.ceil(len(posts_pagina) / 2)
-                    metades = [posts_pagina[:meio], posts_pagina[meio:]]
+                meio = math.ceil(len(posts_pagina) / 2)
+                metades = [posts_pagina[:meio], posts_pagina[meio:]]
+                altura_linha = min(56, (990 - 255) / meio)
 
                 for m, metade in enumerate(metades):
                     if not metade:
@@ -741,10 +743,10 @@ class Deck:
                     fixas = sum(w for _, w, _ in colunas if w)
                     larguras = [w if w else largura - 24 - fixas - 12 * 4 for _, w, _ in colunas]
 
-                    def linha(y, valores, cor=TINTA, negrito=False, link=None):
+                    def linha(y, valores, h=56, cor=TINTA, negrito=False, link=None):
                         cx = x + 12
                         for (rotulo, _, alinhar), w, valor in zip(colunas, larguras, valores):
-                            self.texto(s, cx, y, w, 56, valor, 24, cor, negrito=negrito,
+                            self.texto(s, cx, y, w, h, valor, 24, cor, negrito=negrito,
                                        alinhar=alinhar, ancora="m",
                                        link=link if rotulo == "Nº" else None)
                             cx += w + 12
@@ -756,9 +758,10 @@ class Deck:
                         destaque = post["alcance"] == melhor
                         linha(y, [post["ordem"], tipo_nome(post), num(post["alcance"]),
                                   num(post["likes"]), num(post["comentarios"])],
-                              VERDE_ESCURO if destaque else TINTA, destaque, post["link"])
-                        self.retangulo(s, x, y + 55, largura, 1, LINHA_CLARA)
-                        y += 56
+                              altura_linha, VERDE_ESCURO if destaque else TINTA, destaque,
+                              post["link"])
+                        self.retangulo(s, x, y + altura_linha - 1, largura, 1, LINHA_CLARA)
+                        y += altura_linha
 
                 self.rodape(s)
 

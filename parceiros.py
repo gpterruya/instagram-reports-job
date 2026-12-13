@@ -26,7 +26,8 @@ PARCEIROS = [
     {
         "slug": "petfood_solution",
         "nome": "Petfood Solution",
-        "padrao": re.compile(r"pet\s*food|solution\s*eco|foodsolution", re.IGNORECASE),
+        # O OCR às vezes lê o logo como "PEPFOOD" ou "SSolution"
+        "padrao": re.compile(r"pe[tp]\s*f[o0]{2}d|solution", re.IGNORECASE),
     },
 ]
 
