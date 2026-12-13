@@ -61,7 +61,7 @@ O push na `main` roda os testes e publica o job no Cloud Run (`.github/workflows
 Configuração atual (projeto `petin-418419`, região `southamerica-east1`), feita uma vez só:
 
 - **Job** `instagram-reports`: roda com a conta `func-service`, 2 vCPU, 2 GiB e limite de 1h. Novembro/2026 levou cerca de 9 minutos.
-- **Variáveis e secrets do job:** `INSTAGRAM_ACCOUNT_ID` (variável) e os secrets `INSTAGRAM_ACCESS_TOKEN`, `EMAIL_ORIGEM`, `EMAIL_SENHA_APP` e `EMAIL_DESTINO`. Os três de e-mail são os mesmos do zapsign. Os deploys pelo GitHub Actions mantêm esses valores.
+- **Variáveis e secrets do job:** `INSTAGRAM_ACCOUNT_ID` (variável) e os secrets `INSTAGRAM_ACCESS_TOKEN`, `EMAIL_ORIGEM`, `EMAIL_SENHA_APP` e `INSTAGRAM_EMAIL_DESTINO` (lido como `EMAIL_DESTINO`). Remetente e senha de app são os mesmos do zapsign; o destino é próprio deste job. Os deploys pelo GitHub Actions mantêm esses valores.
 - **Agendamento** `instagram-reports-mensal` (Cloud Scheduler): todo dia 1 às 8h (America/Sao_Paulo), chamando o job com a conta `func-service`, que tem `roles/run.invoker` no job.
 - **Deploy:** a conta `github-actions-deployer` tem `roles/run.sourceDeveloper` e `roles/serviceusage.serviceUsageConsumer`, e o provider `github` do Workload Identity aceita este repositório e o `zapsign-reports-function`.
 
@@ -71,12 +71,10 @@ Para trocar o token do Instagram:
 printf '%s' 'NOVO_TOKEN' | gcloud secrets versions add INSTAGRAM_ACCESS_TOKEN --data-file=-
 ```
 
-Para mudar quem recebe os e-mails sem afetar o zapsign, crie um secret próprio e aponte o job para ele:
+Para mudar quem recebe os e-mails (não afeta o zapsign):
 
 ```bash
-printf '%s' 'email@vitoecarmela.com' | gcloud secrets create INSTAGRAM_EMAIL_DESTINO --data-file=-
-gcloud run jobs update instagram-reports --region=southamerica-east1 \
-  --update-secrets=EMAIL_DESTINO=INSTAGRAM_EMAIL_DESTINO:latest
+printf '%s' 'email@vitoecarmela.com' | gcloud secrets versions add INSTAGRAM_EMAIL_DESTINO --data-file=-
 ```
 
 Para reprocessar um mês:
