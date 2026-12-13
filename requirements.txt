@@ -1,0 +1,6 @@
+requests
+pillow
+python-pptx
+pytesseract
+google-cloud-storage
+pytest

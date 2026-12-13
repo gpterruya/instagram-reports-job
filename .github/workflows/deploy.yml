@@ -1,0 +1,71 @@
+name: CI/CD Cloud Run Job
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PROJECT_ID: petin-418419
+  REGION: southamerica-east1
+  JOB_NAME: instagram-reports
+  RUNTIME_SERVICE_ACCOUNT: func-service@petin-418419.iam.gserviceaccount.com
+
+jobs:
+  test:
+    name: Run tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run tests
+        run: |
+          pytest -v
+
+  deploy:
+    name: Deploy Cloud Run Job
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/128526737588/locations/global/workloadIdentityPools/github/providers/github
+          service_account: github-actions-deployer@petin-418419.iam.gserviceaccount.com
+          project_id: ${{ env.PROJECT_ID }}
+
+      - name: Set up Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v3
+
+      # As variáveis de ambiente e os secrets são configurados uma vez (ver README)
+      # e mantidos a cada deploy.
+      - name: Deploy Cloud Run Job
+        run: |
+          gcloud run jobs deploy "$JOB_NAME" \
+            --source=. \
+            --region="$REGION" \
+            --service-account="$RUNTIME_SERVICE_ACCOUNT" \
+            --memory=2Gi \
+            --cpu=2 \
+            --task-timeout=3600s \
+            --max-retries=0
