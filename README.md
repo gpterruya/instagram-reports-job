@@ -85,7 +85,7 @@ Para reprocessar um mês:
 gcloud run jobs execute instagram-reports --region=southamerica-east1 --update-env-vars=MES_REFERENCIA=2026-11
 ```
 
-Para testar sem enviar e-mail (os PPTX ficam só no log do container):
+Para testar sem enviar e-mail (os PPTX são gerados e descartados; o log mostra quantos posts cada parceiro teve):
 
 ```bash
 gcloud run jobs execute instagram-reports --region=southamerica-east1 --args=python,main.py,--mes,2026-11,--sem-email
