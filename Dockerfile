@@ -8,6 +8,7 @@ RUN apt-get update \
 # Logs aparecem na hora no Cloud Logging; o Tesseract usa 1 thread por imagem,
 # porque o job já lê várias imagens em paralelo
 ENV PYTHONUNBUFFERED=1 \
+    PYTHONIOENCODING=utf-8 \
     OMP_THREAD_LIMIT=1
 
 WORKDIR /app
